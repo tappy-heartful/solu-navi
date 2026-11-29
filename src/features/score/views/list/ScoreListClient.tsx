@@ -122,7 +122,7 @@ export function ScoreListClient({ initialData }: Props) {
 
           <ListCellSmall>
             {s.genres
-              ?.map((gid: string) => initialData.genres.find((g) => g.id === gid)?.name)
+              ?.map((gid: string) => initialData.genres.find((g) => g.id === gid || g.name === gid)?.name || gid)
               .filter(Boolean)
               .join("\n")}
           </ListCellSmall>

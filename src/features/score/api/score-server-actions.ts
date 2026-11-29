@@ -48,26 +48,28 @@ export async function getScoreServer(scoreId: string): Promise<Score | null> {
 }
 
 /**
- * ジャンル一覧を取得（24時間キャッシュ）
+ * ジャンル一覧を取得（マスタから最新を取得）
+ * Firestore の "genres" コレクションから最新データを取得し、order順でソート。
+ * マスタ未登録時は defaultGenres にフォールバック。
  */
-export const getGenresServer = unstable_cache(
-  async (): Promise<Genre[]> => {
-    try {
-      const snapshot = await adminDb.collection("genres").orderBy("order", "asc").get();
-      if (snapshot.empty) {
-        return defaultGenres as Genre[];
-      }
-      return snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Genre[];
-    } catch {
-      return defaultGenres as Genre[];
+export async function getGenresServer(): Promise<Genre[]> {
+  try {
+    const snapshot = await adminDb.collection("genres").get();
+    if (!snapshot.empty) {
+      const genres = snapshot.docs.map((doc) => {
+        const data = (toPlainObject(doc.data()) || {}) as Record<string, any>;
+        return {
+          ...data,
+          id: doc.id,
+        } as Genre;
+      });
+      return genres.sort((a, b) => (Number(a.order) || 999) - (Number(b.order) || 999));
     }
-  },
-  ["master-genres"],
-  { revalidate: 86400, tags: ["master-genres"] }
-);
+  } catch (err) {
+    console.warn("[getGenresServer] Failed to fetch genres from Firestore, falling back to default:", err);
+  }
+  return defaultGenres as Genre[];
+}
 
 /**
  * セットリストが存在する今後のイベントを取得（サーバーサイド専用）

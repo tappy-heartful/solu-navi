@@ -47,6 +47,15 @@ export function ScoreEditClient({
   });
 
   // 2. フォーム初期値とバリデーション
+  const initialGenres = React.useMemo(() => {
+    const raw = (initialScore?.genres as string[]) || [];
+    if (raw.length === 0) return [""];
+    return raw.map((val) => {
+      const matched = allGenres.find((g) => g.id === val || g.name === val);
+      return matched ? matched.id : val;
+    });
+  }, [initialScore?.genres, allGenres]);
+
   const form = useAppForm(
     {
       title:
@@ -55,7 +64,7 @@ export function ScoreEditClient({
       scoreUrl: initialScore?.scoreUrl || "",
       mediaId: initialScore?.mediaId || "",
       referenceTrack: initialScore?.referenceTrack || "",
-      genres: (initialScore?.genres as string[]) || [""],
+      genres: initialGenres,
       abbreviation: initialScore?.abbreviation || "",
       note: initialScore?.note || "",
     },

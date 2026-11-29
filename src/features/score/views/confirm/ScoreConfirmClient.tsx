@@ -57,7 +57,7 @@ export function ScoreConfirmClient({
   }, [setBreadcrumbs, scoreData?.title]);
 
   const genreNames = scoreData.genres
-    ?.map((gid) => allGenres.find((g) => g.id === gid)?.name)
+    ?.map((gid) => allGenres.find((g) => g.id === gid || g.name === gid)?.name || gid)
     .filter(Boolean)
     .join("、");
 

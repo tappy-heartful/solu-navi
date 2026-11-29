@@ -38,6 +38,11 @@ export const GenreInput = ({ genres, allGenres, onChange }: Props) => {
                 {g.name}
               </option>
             ))}
+            {selectedId && !allGenres.some((g) => g.id === selectedId) && (
+              <option value={selectedId}>
+                {allGenres.find((g) => g.name === selectedId)?.name || selectedId}
+              </option>
+            )}
           </select>
           {genres.length > 1 && (
             <button
